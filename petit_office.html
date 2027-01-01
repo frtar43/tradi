@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petit Office de la Sainte Vierge</title>
+  <style>
+    :root {
+      --bleu-marial: #1a4b8c;
+      --bleu-profond: #0d2b52;
+      --bleu-clair: #eef4fc;
+      --or: #c59b27;
+      --texte: #2c3e50;
+      --fond: #fcfcfd;
+      --rubrique: #b32400;
+      --bordure-col: #d8e4f8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Palatino', serif;
+      color: var(--texte);
+      background-color: var(--fond);
+      line-height: 1.65;
+    }
+
+    /* En-tête Marial */
+    .header-marial {
+      background: linear-gradient(180deg, rgba(13, 43, 82, 0.88) 0%, rgba(26, 75, 140, 0.95) 100%),
+                  url('https://images.unsplash.com/photo-1548625361-19213197171c?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+      color: #ffffff;
+      text-align: center;
+      padding: 2.8rem 1.5rem 2rem;
+      border-bottom: 4px solid var(--or);
+      cursor: pointer;
+    }
+
+    .header-marial h1 {
+      font-size: 2rem;
+      font-weight: normal;
+      letter-spacing: 1px;
+      margin-bottom: 0.4rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .header-marial p {
+      font-style: italic;
+      color: #d8e6fb;
+      font-size: 1.05rem;
+    }
+
+    /* Barre d'outils */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.8rem;
+      background: var(--bleu-clair);
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid #d0e0f5;
+      font-size: 0.9rem;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .controls button, .btn-accueil-top {
+      background: white;
+      border: 1px solid #b8d1f3;
+      padding: 0.35rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--bleu-profond);
+      font-weight: 600;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-accueil-top {
+      background: #fff;
+      border-color: var(--or);
+      color: var(--bleu-profond);
+    }
+
+    .controls button.active-lang,
+    .controls button:hover,
+    .btn-accueil-top:hover {
+      background: var(--bleu-marial);
+      color: white;
+      border-color: var(--bleu-marial);
+    }
+
+    /* Navigation des Heures */
+    .nav-heures {
+      display: flex;
+      overflow-x: auto;
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.6rem 1rem;
+      gap: 0.5rem;
+      scrollbar-width: thin;
+      align-items: center;
+    }
+
+    .nav-heures button {
+      flex: 0 0 auto;
+      border: 1px solid #c9daf8;
+      background: white;
+      color: var(--bleu-marial);
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .nav-heures button.nav-btn-accueil {
+      border-color: var(--or);
+      font-weight: bold;
+    }
+
+    .nav-heures button.active, .nav-heures button:hover {
+      background: var(--bleu-marial);
+      color: white;
+      border-color: var(--bleu-marial);
+    }
+
+    /* Zone de lecture */
+    .reader-container {
+      max-width: 1050px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .cantique-titre {
+      text-align: center;
+      margin: 1.5rem 0 1rem;
+      color: var(--bleu-profond);
+      font-size: 1.4rem;
+    }
+
+    .rubrique-centree {
+      color: var(--rubrique);
+      font-size: 0.85em;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      text-align: center;
+      margin: 1.8rem 0 0.8rem;
+    }
+
+    /* Système bilingue en vis-à-vis */
+    .bilingue {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+      align-items: start;
+    }
+
+    .col-la, .col-fr {
+      text-align: justify;
+    }
+
+    .col-la {
+      border-right: 1px solid var(--bordure-col);
+      padding-right: 1.5rem;
+      font-style: normal;
+    }
+
+    /* Modes unilingues */
+    body.mode-fr .col-la,
+    body.mode-la .col-fr {
+      display: none;
+    }
+
+    body.mode-fr .bilingue,
+    body.mode-la .bilingue {
+      grid-template-columns: 1fr;
+    }
+
+    body.mode-fr .col-fr,
+    body.mode-la .col-la {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .v {
+      font-weight: bold;
+      color: var(--bleu-marial);
+      margin-right: 0.25rem;
+    }
+
+    .bloc-oraison {
+      background: var(--bleu-clair);
+      border-left: 4px solid var(--bleu-marial);
+      padding: 0.8rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin-top: 0.5rem;
+    }
+
+    /* Page d'accueil */
+    .accueil-card {
+      background: white;
+      border: 1px solid #d9e6f7;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 4px 14px rgba(13, 43, 82, 0.05);
+      margin-bottom: 2rem;
+    }
+
+    .accueil-card h2 {
+      color: var(--bleu-profond);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .accueil-card p {
+      margin-bottom: 1rem;
+      text-align: justify;
+    }
+
+    .grille-heures {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .heure-tuile {
+      background: var(--bleu-clair);
+      border: 1px solid #c8dcf7;
+      border-radius: 6px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .heure-tuile:hover {
+      background: var(--bleu-marial);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .heure-tuile h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .heure-tuile span {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      font-style: italic;
+    }
+
+    /* Pied de page de chaque Office (Bouton retour) */
+    .pied-office {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .btn-retour-accueil {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: white;
+      border: 1px solid var(--bleu-marial);
+      color: var(--bleu-marial);
+      padding: 0.6rem 1.4rem;
+      border-radius: 25px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-retour-accueil:hover {
+      background: var(--bleu-marial);
+      color: white;
+    }
+
+    @media (max-width: 700px) {
+      .bilingue {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      .col-la {
+        border-right: none;
+        border-bottom: 1px dashed var(--bordure-col);
+        padding-right: 0;
+        padding-bottom: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body class="mode-duo">
+
+  <header class="header-marial" onclick="chargerAccueil()" title="Cliquer pour revenir à l'accueil">
+    <h1>Petit Office de la Sainte Vierge</h1>
+    <p>Officium Parvum Beatae Mariae Virginis</p>
+  </header>
+
+  <div class="controls">
+    <button class="btn-accueil-top" onclick="chargerAccueil()">⌂ Accueil</button>
+    <div class="controls-group">
+      <span>Affichage :</span>
+      <button id="btn-duo" class="active-lang" onclick="changerLangue('duo')">Latin / Français</button>
+      <button id="btn-la" onclick="changerLangue('la')">Latin seul</button>
+      <button id="btn-fr" onclick="changerLangue('fr')">Français seul</button>
+    </div>
+    <div class="controls-group">
+      <span>Police :</span>
+      <button onclick="changerTaille(-1)">A -</button>
+      <button onclick="changerTaille(1)">A +</button>
+    </div>
+  </div>
+
+  <nav class="nav-heures">
+    <button id="nav-accueil" class="nav-btn-accueil active" onclick="chargerAccueil()">⌂ Accueil</button>
+    <button id="nav-matines" onclick="chargerHeure('matines', this)">Matines</button>
+    <button id="nav-laudes" onclick="chargerHeure('laudes', this)">Laudes</button>
+    <button id="nav-prime" onclick="chargerHeure('prime', this)">Prime</button>
+    <button id="nav-tierce" onclick="chargerHeure('tierce', this)">Tierce</button>
+    <button id="nav-sexte" onclick="chargerHeure('sexte', this)">Sexte</button>
+    <button id="nav-none" onclick="chargerHeure('none', this)">None</button>
+    <button id="nav-vepres" onclick="chargerHeure('vepres', this)">Vêpres</button>
+    <button id="nav-complies" onclick="chargerHeure('complies', this)">Complies</button>
+  </nav>
+
+  <main class="reader-container" id="contenu-office">
+    <!-- Rempli par JavaScript -->
+  </main>
+
+  <script>
+    let tailleCourante = 17;
+
+    function changerTaille(delta) {
+      tailleCourante = Math.min(24, Math.max(14, tailleCourante + delta));
+      document.getElementById('contenu-office').style.fontSize = tailleCourante + 'px';
+    }
+
+    function changerLangue(mode) {
+      document.body.classList.remove('mode-duo', 'mode-la', 'mode-fr');
+      document.body.classList.add('mode-' + mode);
+      document.querySelectorAll('.controls-group button').forEach(b => b.classList.remove('active-lang'));
+      const actif = document.getElementById('btn-' + mode);
+      if (actif) actif.classList.add('active-lang');
+    }
+
+    function verset(la, fr) {
+      return `
+        <div class="bilingue">
+          <div class="col-la">${la}</div>
+          <div class="col-fr">${fr}</div>
+        </div>`;
+    }
+
+    function rubrique(titre) {
+      return `<div class="rubrique-centree">${titre}</div>`;
+    }
+
+    const boutonRetour = `
+      <div class="pied-office">
+        <button class="btn-retour-accueil" onclick="chargerAccueil()">← Retour à l'accueil</button>
+      </div>`;
+
+    const vueAccueil = `
+      <div class="accueil-card">
+        <h2>Bienvenue au Petit Office de la Sainte Vierge</h2>
+        <p>
+          Le <em>Petit Office de la Bienheureuse Vierge Marie</em> est une forme abrégée du Bréviaire traditionnel de l'Église. 
+          Pendant des siècles, il a nourri la dévotion mariale quotidienne des ordres religieux, des tertiaires et des laïcs, 
+          sanctifiant chaque moment du jour et de la nuit.
+        </p>
+        <p>
+          Sélectionnez ci-dessous l'office canonique que vous souhaitez prier :
+        </p>
+
+        <div class="grille-heures">
+          <div class="heure-tuile" onclick="chargerHeureDirecte('matines')">
+            <h3>Matines</h3>
+            <span>Office de nuit / aurore</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('laudes')">
+            <h3>Laudes</h3>
+            <span>Prière du matin (louanges)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('prime')">
+            <h3>Prime</h3>
+            <span>Première heure (début du travail)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('tierce')">
+            <h3>Tierce</h3>
+            <span>Troisième heure (milieu de matinée)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('sexte')">
+            <h3>Sexte</h3>
+            <span>Midi (recueillement du jour)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('none')">
+            <h3>None</h3>
+            <span>Neuvième heure (milieu d'après-midi)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('vepres')">
+            <h3>Vêpres</h3>
+            <span>Prière du soir (coucher du soleil)</span>
+          </div>
+          <div class="heure-tuile" onclick="chargerHeureDirecte('complies')">
+            <h3>Complies</h3>
+            <span>Dernière prière avant le repos</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const offices = {
+      matines: `
+        <h2 class="cantique-titre">À Matines (Ad Matutinum)</h2>
+        ${rubrique("Versets d'ouverture")}
+        ${verset(
+          `<span class="v">℣.</span> Domine, labia mea aperies.<br><span class="v">℟.</span> Et os meum annuntiabit laudem tuam.<br><br>
+           <span class="v">℣.</span> Deus, in adjutorium meum intende.<br><span class="v">℟.</span> Domine, ad adjuvandum me festina.<br><br>
+           Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen. Alleluia.`,
+          `<span class="v">℣.</span> Seigneur, ouvre mes lèvres.<br><span class="v">℟.</span> Et ma bouche publiera ta louange.<br><br>
+           <span class="v">℣.</span> Dieu, viens à mon aide.<br><span class="v">℟.</span> Seigneur, hâte-toi de me secourir.<br><br>
+           Gloire au Père, au Fils et au Saint-Esprit. Comme il était au commencement, maintenant et toujours, et dans les siècles des siècles. Amen. Alléluia.`
+        )}
+
+        ${rubrique("Invitatoire")}
+        ${verset(
+          `Ave Maria, gratia plena, Dominus tecum.`,
+          `Je vous salue Marie, pleine de grâce, le Seigneur est avec vous.`
+        )}
+
+        ${rubrique("Hymne")}
+        ${verset(
+          `Quem terra, pontus, sidera<br>Colunt, adorant, praedicant,<br>Trinam regentem machinam,<br>Claustrum Mariae bajulat.`,
+          `Celui que la terre, la mer et les astres révèrent, adorent et publient, le Souverain du triple monde, le sein de Marie le porte en lui.`
+        )}
+
+        ${rubrique("Psaume 8")}
+        ${verset(
+          `Domine, Dominus noster, quam admirabile est nomen tuum in universa terra !<br>Quoniam elevata est magnificentia tua super caelos.`,
+          `Seigneur, notre Dieu, que ton nom est admirable par toute la terre !<br>Car ta magnificence s'élève au-dessus des cieux.`
+        )}
+        ${boutonRetour}
+      `,
+
+      laudes: `
+        <h2 class="cantique-titre">À Laudes (Ad Laudes)</h2>
+        ${rubrique("Introduction")}
+        ${verset(
+          `<span class="v">℣.</span> Deus, in adjutorium meum intende.<br><span class="v">℟.</span> Domine, ad adjuvandum me festina.`,
+          `<span class="v">℣.</span> Dieu, viens à mon aide.<br><span class="v">℟.</span> Seigneur, hâte-toi de me secourir.`
+        )}
+
+        ${rubrique("Psaume 92")}
+        ${verset(
+          `Dominus regnavit, decorem indutus est : indutus est Dominus fortitudinem, et praecinxit se.<br>Etenim firmavit orbem terrae, qui non commovebitur.`,
+          `Le Seigneur règne, il s'est revêtu d'éclat ; le Seigneur a revêtu la puissance et s'en est ceint.<br>Car il a affermi le monde, qui ne sera point ébranlé.`
+        )}
+
+        ${rubrique("Cantique de Zacharie (Benedictus)")}
+        ${verset(
+          `Benedictus Dominus Deus Israel, quia visitavit, et fecit redemptionem plebis suae.`,
+          `Béni soit le Seigneur, le Dieu d'Israël, de ce qu'il a visité et racheté son peuple !`
+        )}
+        ${boutonRetour}
+      `,
+
+      prime: `
+        <h2 class="cantique-titre">À Prime (Ad Primam)</h2>
+        ${rubrique("Hymne")}
+        ${verset(
+          `Memento, rerum Conditor,<br>Nostri quod olim corporis,<br>Sacrata ab alvo Virginis<br>Nascendo, formam sumpseris.`,
+          `Souvenez-vous, Créateur de toutes choses, qu'autrefois, en naissant du sein sacré de la Vierge, vous avez revêtu la forme de notre corps.`
+        )}
+        ${rubrique("Antienne")}
+        ${verset(
+          `O admirabile commercium ! Creator generis humani, animatum corpus sumens, de Virgine nasci dignatus est.`,
+          `Ô admirable échange ! Le Créateur du genre humain, prenant un corps et une âme, a daigné naître d'une Vierge.`
+        )}
+        ${boutonRetour}
+      `,
+
+      tierce: `
+        <h2 class="cantique-titre">À Tierce (Ad Tertiam)</h2>
+        ${rubrique("Capitule (Siracide 24)")}
+        ${verset(
+          `Et sic in Sion firmata sum, et in civitate sanctificata similiter requievi, et in Jerusalem potestas mea.`,
+          `Et ainsi, j'ai été affermie en Sion, j'ai trouvé mon repos dans la cité sainte, et ma puissance s'exerce dans Jérusalem.`
+        )}
+        ${boutonRetour}
+      `,
+
+      sexte: `
+        <h2 class="cantique-titre">À Sexte (Ad Sextam)</h2>
+        ${rubrique("Capitule (Siracide 24)")}
+        ${verset(
+          `Et radicavi in populo honorificato, et in parte Dei mei haereditas illius, et in plenitudine sanctorum detentio mea.`,
+          `J'ai pris racine dans un peuple glorifié, dans la part de mon Dieu, son héritage, et mon séjour est dans la pleine assemblée des saints.`
+        )}
+        ${boutonRetour}
+      `,
+
+      none: `
+        <h2 class="cantique-titre">À None (Ad Nonam)</h2>
+        ${rubrique("Oraison")}
+        ${verset(
+          `<div class="bloc-oraison">Famulorum tuorum, quaesumus, Domine, delictis ignosce : ut, qui tibi placere de actibus nostris non valemus, Genetricis Filii tui Domini nostri intercessione salvemur. Per eundem Christum Dominum nostrum.</div>`,
+          `<div class="bloc-oraison">Pardonne, s'il te plaît, Seigneur, les péchés de tes serviteurs ; afin que nous, qui ne pouvons te plaire par nos propres œuvres, soyons sauvés par l'intercession de la Mère de ton Fils, notre Seigneur. Par le même Jésus-Christ, notre Seigneur.</div>`
+        )}
+        ${boutonRetour}
+      `,
+
+      vepres: `
+        <h2 class="cantique-titre">À Vêpres (Ad Vesperas)</h2>
+        ${rubrique("Hymne")}
+        ${verset(
+          `Ave, maris stella,<br>Dei Mater alma,<br>Atque semper Virgo,<br>Felix caeli porta.`,
+          `Salut, Étoile de la mer, auguste Mère de Dieu, et toujours Vierge, heureuse Porte du ciel.`
+        )}
+        ${rubrique("Cantique de la Vierge (Magnificat)")}
+        ${verset(
+          `Magnificat anima mea Dominum.<br>Et exsultavit spiritus meus in Deo salutari meo.`,
+          `Mon âme exalte le Seigneur.<br>Et mon esprit tressaille de joie en Dieu mon Sauveur.`
+        )}
+        ${boutonRetour}
+      `,
+
+      complies: `
+        <h2 class="cantique-titre">À Complies (Ad Completorium)</h2>
+        ${rubrique("Ouverture")}
+        ${verset(
+          `<span class="v">℣.</span> Converte nos, Deus salutaris noster.<br><span class="v">℟.</span> Et averte iram tuam a nobis.<br><br>
+           <span class="v">℣.</span> Deus, in adjutorium meum intende.<br><span class="v">℟.</span> Domine, ad adjuvandum me festina.<br><br>
+           Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen. Alleluia.`,
+          `<span class="v">℣.</span> Convertis-nous, ô Dieu notre Sauveur.<br><span class="v">℟.</span> Et détourne ta colère de nous.<br><br>
+           <span class="v">℣.</span> Dieu, viens à mon aide.<br><span class="v">℟.</span> Seigneur, hâte-toi de me secourir.<br><br>
+           Gloire au Père, au Fils et au Saint-Esprit. Comme il était au commencement, maintenant et toujours, et dans les siècles des siècles. Amen. Alléluia.`
+        )}
+
+        ${rubrique("Cantique de Siméon (Nunc Dimittis)")}
+        ${verset(
+          `Nunc dimittis servum tuum, Domine, secundum verbum tuum in pace :<br>
+           Quia viderunt oculi mei salutare tuum,<br>
+           Quod parasti ante faciem omnium populorum :<br>
+           Lumen ad revelationem gentium, et gloriam plebis tuae Israel.<br><br>
+           Gloria Patri, et Filio, et Spiritui Sancto.<br>
+           Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen.`,
+          `Maintenant, Seigneur, tu laisses ton serviteur s'en aller en paix selon ta parole :<br>
+           Car mes yeux ont vu ton salut,<br>
+           Que tu as préparé à la face de tous les peuples :<br>
+           Lumière pour éclairer les nations, et gloire de ton peuple Israël.<br><br>
+           Gloire au Père, au Fils et au Saint-Esprit.<br>
+           Comme il était au commencement, maintenant et toujours, et dans les siècles des siècles. Amen.`
+        )}
+
+        ${rubrique("Antienne finale de la Sainte Vierge : Salve Regina")}
+        ${verset(
+          `Salve, Regina, Mater misericordiae,<br>
+           vita, dulcedo, et spes nostra, salve.<br>
+           Ad te clamamus, exsules filii Hevae.<br>
+           Ad te suspiramus, gementes et flentes in hac lacrimarum valle.<br>
+           Eia ergo, Advocata nostra, illos tuos misericordes oculos ad nos converte.<br>
+           Et Jesum, benedictum fructum ventris tui, nobis post hoc exsilium ostende.<br>
+           O clemens, o pia, o dulcis Virgo Maria.`,
+          `Salut, Reine, Mère de miséricorde,<br>
+           notre vie, notre douceur et notre espérance, salut !<br>
+           Vers vous nous crions, enfants d'Ève exilés.<br>
+           Vers vous nous soupirons, gémissant et pleurant dans cette vallée de larmes.<br>
+           Ô vous donc, notre Avocate, tournez vers nous vos regards miséricordieux.<br>
+           Et, après cet exil, montrez-nous Jésus, le fruit béni de vos entrailles.<br>
+           Ô clémente, ô miséricordieuse, ô douce Vierge Marie.`
+        )}
+
+        ${verset(
+          `<span class="v">℣.</span> Ora pro nobis, sancta Dei Genitrix.<br>
+           <span class="v">℟.</span> Ut digni efficiamur promissionibus Christi.`,
+          `<span class="v">℣.</span> Priez pour nous, sainte Mère de Dieu.<br>
+           <span class="v">℟.</span> Afin que nous devenions dignes des promesses du Christ.`
+        )}
+
+        ${rubrique("Oraison")}
+        ${verset(
+          `<div class="bloc-oraison">
+             <strong>Oremus.</strong><br>
+             Omnipotens sempiterne Deus, qui gloriosae Virginis Matris Mariae corpus et animam, ut dignum Filii tui habitaculum effici mereretur, Spiritu Sancto cooperante, praeparasti : da, ut cujus commemoratione laetamur, ejus pia intercessione ab instantibus malis et a morte perpetua liberemur. Per eundem Christum Dominum nostrum.<br>
+             <span class="v">℟.</span> Amen.
+           </div>`,
+          `<div class="bloc-oraison">
+             <strong>Prions.</strong><br>
+             Dieu tout-puissant et éternel, qui avez préparé, par la coopération du Saint-Esprit, le corps et l'âme de la glorieuse Vierge Mère Marie, pour en faire une demeure digne de votre Fils : accordez-nous, à nous qui nous réjouissons de sa mémoire, d'être délivrés, par sa bienveillante intercession, des maux présents et de la mort éternelle. Par le même Jésus-Christ, notre Seigneur.<br>
+             <span class="v">℟.</span> Amen.
+           </div>`
+        )}
+        ${boutonRetour}
+      `
+    };
+
+    function chargerAccueil() {
+      document.querySelectorAll('.nav-heures button').forEach(b => b.classList.remove('active'));
+      const btnAccueil = document.getElementById('nav-accueil');
+      if (btnAccueil) btnAccueil.classList.add('active');
+      document.getElementById('contenu-office').innerHTML = vueAccueil;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function chargerHeure(heure, bouton) {
+      document.querySelectorAll('.nav-heures button').forEach(b => b.classList.remove('active'));
+      if (bouton) bouton.classList.add('active');
+      document.getElementById('contenu-office').innerHTML = offices[heure] || '<p>Texte en cours de chargement...</p>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function chargerHeureDirecte(heure) {
+      const btn = document.getElementById('nav-' + heure);
+      chargerHeure(heure, btn);
+    }
+
+    // Chargement initial sur la page d'accueil
+    chargerAccueil();
+  </script>
+</body>
+</html>
