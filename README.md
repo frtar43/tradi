@@ -35,7 +35,7 @@ sudo apt install -y \
 
 ### En ligne de commande (GCC)
 ``bash
-gcc -O2 src/tradi.c $(pkg-config --cflags --libs gtk4) -o 
+gcc -O2 src/tradi.c $(pkg-config --cflags --libs gtk4) -lsqlite3 -Igstreamer-1.0 -o 
 tradi ./tradi.exe
 
 ## Licence
